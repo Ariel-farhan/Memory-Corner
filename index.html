@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemoryCorner.Id Photobooth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="welcome">
+
+  <!-- Kamera fullscreen (lapisan paling belakang) -->
+  <div id="camera-stage">
+    <video id="camera" autoplay playsinline muted></video>
+    <img id="cameraPreview" class="hidden" alt="">
+    <div id="flash"></div>
+    <div id="shotCounter" class="hidden"></div>
+    <div id="countdownDisplay"></div>
+    <div id="preview"></div>
+  </div>
+
+  <!-- Halaman menu (di halaman Ambil Foto tampil sebagai panel di atas kamera) -->
+  <main id="app">
+
+  <!-- 1. Welcome -->
+  <section id="page-welcome" data-page>
+    <div class="welcome">
+      <div class="welcome-text">
+        <h2>Selamat Datang di MemoryCorner.Id</h2>
+        <p class="welcome-sub">Ambil 8 foto, pilih 4 yang terbaik, lalu download photo strip untuk dibawa pulang.</p>
+        <ol class="welcome-steps">
+          <li><b>1</b>Pilih template</li>
+          <li><b>2</b>Ambil foto</li>
+          <li><b>3</b>Pilih 4 foto</li>
+          <li><b>4</b>Download</li>
+        </ol>
+        <button class="btn" id="startAppBtn">Mulai</button>
+      </div>
+
+      <div class="strip-mock" aria-hidden="true">
+        <div class="frame f1"></div>
+        <div class="frame f2"></div>
+        <div class="frame f3"></div>
+        <div class="frame f4"></div>
+        <div class="brand">MemoryCorner.Id</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Pilih template -->
+  <section id="page-template" data-page class="hidden">
+    <h2>Pilih Template Strip</h2>
+    <div id="templateOptions"></div>
+    <div>
+      <button id="noTemplateBtn">Tanpa Template</button>
+    </div>
+    <button id="toCameraBtn">Lanjut</button>
+  </section>
+
+  <!-- 3. Kamera -->
+  <section id="page-camera" data-page class="hidden">
+    <h2>Ambil Foto</h2>
+
+    <div class="camera-controls">
+      <label>Pilih Countdown:
+        <select id="countdownSelect">
+          <option value="3">3 detik</option>
+          <option value="5">5 detik</option>
+          <option value="7">7 detik</option>
+        </select>
+      </label>
+
+      <div class="mirror-toggle">
+        <label class="switch">
+          <input type="checkbox" id="mirrorCheckbox">
+          <span class="slider"></span>
+        </label>
+        <span class="switch-label">Mirror Kamera</span>
+      </div>
+
+      <button id="startBtn">Mulai Foto</button>
+    </div>
+
+  </section>
+
+  <!-- 4. Pilih 4 foto -->
+  <section id="page-select" data-page class="hidden">
+    <h2>Pilih 4 Foto untuk Strip</h2>
+    <div id="photoPreviewBox" class="hidden">
+      <img id="photoPreviewImg" src="" alt="">
+    </div>
+    <div id="selectContainer"></div>
+    <button id="toResultBtn">Lanjut</button>
+  </section>
+
+  <!-- 5. Hasil -->
+  <section id="page-result" data-page class="hidden">
+    <h2>Hasil Strip</h2>
+    <canvas id="stripCanvas" width="1000" height="3000"></canvas>
+    <br>
+    <button id="downloadBtn">Download</button>
+  </section>
+
+  <!-- 6. Terima kasih -->
+  <section id="page-thankyou" data-page class="hidden">
+    <h2>Terima kasih! Foto strip kamu sudah di-download.</h2>
+    <button id="restartBtn">Foto Lagi</button>
+  </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

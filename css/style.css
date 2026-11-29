@@ -1,0 +1,525 @@
+/* ============ BASE ============ */
+:root {
+  --accent: #ff4081;
+  --accent-dark: #e91e63;
+  --select: #007bff;
+  --text: #fff;
+  --text-muted: #ddd;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1f1f1f, #3c3c3c);
+  color: var(--text);
+}
+
+.hidden { display: none !important; }
+
+/* ============ LAYOUT ============ */
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  overflow-y: auto;
+}
+
+body.session-active #app { display: none; }
+
+section {
+  box-sizing: border-box;
+  width: calc(100% - 40px);
+  max-width: 1000px;
+  margin: auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/* welcome & template: layout klasik (tanpa kamera, tanpa panel) */
+body[data-page="welcome"] #app,
+body[data-page="template"] #app {
+  position: static;
+  display: block;
+  overflow: visible;
+}
+
+body[data-page="welcome"] section,
+body[data-page="template"] section {
+  width: auto;
+  margin: 0 auto;
+}
+
+/* halaman Ambil Foto: menu menjadi panel kaca di atas kamera */
+body.camera-on section {
+  background: rgba(15, 15, 15, 0.6);
+  border-radius: 28px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+h2 {
+  margin: 20px 0;
+  font-size: 4.2rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* ============ BUTTONS, SELECT, LABEL ============ */
+button, select, label {
+  margin: 8px;
+  padding: 14px 24px;
+  font-size: 1.6rem;
+  border: none;
+  border-radius: 18px;
+  outline: none;
+}
+
+button {
+  background: var(--accent);
+  color: var(--text);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: var(--accent-dark);
+  transform: scale(1.05);
+}
+
+select {
+  padding: 8px;
+  font-size: 1.3rem;
+  background: #fff;
+  color: #333;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+label {
+  display: inline-block;
+  margin: 6px 0;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+/* ============ 1. WELCOME ============ */
+#page-welcome {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 1180px;
+  height: 100vh;
+  padding: 0 40px;
+  overflow: hidden;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 60px;
+  width: 100%;
+}
+
+.welcome-text {
+  max-width: 640px;
+  text-align: left;
+}
+
+#page-welcome h2 {
+  margin: 0 0 18px;
+  font-size: 3.6rem;
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.welcome-sub {
+  max-width: 30em;
+  margin: 0 0 30px;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: #d6d6d6;
+}
+
+.welcome-steps {
+  display: flex;
+  gap: 22px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.welcome-steps b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: rgba(255, 64, 129, 0.18);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.btn {
+  margin: 0;
+  padding: 16px 64px;
+  font-size: 2rem;
+  border-radius: 22px;
+  box-shadow: 0 8px 28px rgba(255, 64, 129, 0.45);
+}
+
+/* Mockup photo strip */
+.strip-mock {
+  flex-shrink: 0;
+  width: min(180px, 26vh);
+  padding: 12px 12px 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  transform: rotate(4deg);
+}
+
+.strip-mock .frame {
+  position: relative;
+  aspect-ratio: 840 / 650;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  animation: develop 0.5s ease-out both;
+}
+
+.strip-mock .frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: flash 0.6s ease-out both;
+}
+
+.frame:nth-child(1), .frame:nth-child(1)::after { animation-delay: 0.4s; }
+.frame:nth-child(2), .frame:nth-child(2)::after { animation-delay: 1.0s; }
+.frame:nth-child(3), .frame:nth-child(3)::after { animation-delay: 1.6s; }
+.frame:nth-child(4), .frame:nth-child(4)::after { animation-delay: 2.2s; }
+
+.frame.f1 {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.55) 0 13%, transparent 14%),
+    radial-gradient(ellipse at 50% 105%, rgba(255,255,255,.45) 0 36%, transparent 37%),
+    linear-gradient(160deg, #ff4081, #7b1fa2);
+}
+.frame.f2 {
+  background:
+    radial-gradient(circle at 36% 42%, rgba(255,255,255,.55) 0 10%, transparent 11%),
+    radial-gradient(circle at 64% 42%, rgba(255,255,255,.55) 0 10%, transparent 11%),
+    radial-gradient(ellipse at 36% 105%, rgba(255,255,255,.45) 0 24%, transparent 25%),
+    radial-gradient(ellipse at 64% 105%, rgba(255,255,255,.45) 0 24%, transparent 25%),
+    linear-gradient(160deg, #ffb74d, #ff4081);
+}
+.frame.f3 {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.55) 0 13%, transparent 14%),
+    radial-gradient(ellipse at 50% 105%, rgba(255,255,255,.45) 0 36%, transparent 37%),
+    linear-gradient(160deg, #4dd0e1, #3949ab);
+}
+.frame.f4 {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.55) 0 13%, transparent 14%),
+    radial-gradient(ellipse at 50% 105%, rgba(255,255,255,.45) 0 36%, transparent 37%),
+    linear-gradient(160deg, #f06292, #ffd54f);
+}
+
+.strip-mock .brand {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333;
+}
+
+@keyframes develop {
+  from { transform: scale(0.94); filter: brightness(2); }
+  to   { transform: scale(1);    filter: brightness(1); }
+}
+
+@keyframes flash {
+  0%   { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip-mock .frame, .strip-mock .frame::after { animation: none; }
+}
+
+@media (max-width: 820px) {
+  .welcome { flex-direction: column-reverse; gap: 30px; padding: 30px 0; }
+  .welcome-text { text-align: center; }
+  .welcome-sub { margin-left: auto; margin-right: auto; }
+  .welcome-steps { flex-wrap: wrap; justify-content: center; }
+}
+
+/* ============ 2. TEMPLATE ============ */
+#templateOptions img {
+  width: 125px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+#templateOptions img:hover { transform: scale(1.05); }
+#templateOptions img.active { border-color: var(--accent); }
+
+/* ============ 3. KAMERA ============ */
+#camera-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #000;
+}
+
+body:not(.camera-on) #camera-stage { display: none; }
+
+#camera {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#cameraPreview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* kilatan putih saat shutter */
+#flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#flash.fire { animation: shutterFlash 0.45s ease-out; }
+
+@keyframes shutterFlash {
+  0%   { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+#shotCounter {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 5;
+  padding: 8px 26px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+#countdownDisplay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  font-size: 9rem;
+  font-weight: bold;
+  color: #ffeb3b;
+  text-shadow: 4px 4px 12px rgba(0, 0, 0, 0.9);
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s ease;
+}
+
+#preview {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+#preview img {
+  height: 84px;
+  border: 3px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* panel pengaturan kamera: di bawah, supaya kamera tetap terlihat */
+#page-camera {
+  margin-bottom: 24px;
+  padding: 20px 30px;
+}
+
+#page-camera h2 {
+  margin: 0 0 6px;
+  font-size: 2.4rem;
+}
+
+.camera-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 18px;
+}
+
+.mirror-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: #888;
+  border-radius: 34px;
+  transition: 0.3s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  width: 20px;
+  height: 20px;
+  background-color: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.switch input:checked + .slider { background-color: var(--accent); }
+.switch input:checked + .slider::before { transform: translateX(24px); }
+
+.switch-label { font-size: 1rem; color: #fff; }
+
+/* ============ 4. PILIH FOTO ============ */
+#selectContainer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 950px;
+  margin-top: 10px;
+}
+
+#photoPreviewBox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 950px;
+  margin: 20px auto;
+}
+
+#photoPreviewImg {
+  width: 100%;
+  max-width: 780px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+}
+
+.photo-wrapper { position: relative; }
+
+.photo-wrapper img {
+  display: block;
+  width: 150px;
+  cursor: pointer;
+  border-radius: 14px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
+}
+
+.photo-wrapper img:hover { transform: scale(1.05); }
+
+.photo-wrapper img.selected {
+  outline: 3px solid var(--select);
+  outline-offset: -3px;
+}
+
+.photo-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(255, 64, 129, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.photo-number.show { display: flex; }
+
+/* ============ 5. HASIL ============ */
+#stripCanvas {
+  max-width: 270px;
+  height: auto;
+  margin-top: 16px;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* ============ 6. TERIMA KASIH ============ */
+#page-thankyou {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#page-thankyou h2 {
+  font-size: 3rem;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+}
