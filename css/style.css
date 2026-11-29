@@ -325,6 +325,22 @@ body:not(.camera-on) #camera-stage { display: none; }
   object-fit: cover;
 }
 
+/* HP/tablet: tampilkan frame kamera utuh (tidak terpotong) + bingkai panduan */
+@media (pointer: coarse) {
+  #camera,
+  #cameraPreview { object-fit: contain; }
+}
+
+#viewfinder {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.5); /* gelapkan area di luar bingkai */
+  pointer-events: none;
+}
+
 /* kilatan putih saat shutter */
 #flash {
   position: absolute;

@@ -8,6 +8,8 @@ const TEMPLATES = Array.from({ length: TEMPLATE_COUNT }, (_, i) => `templates/te
 const STRIP_MARGIN = 80;
 const GET_READY_MS = 1500;
 const PREVIEW_MS = 2000;
+// Perangkat sentuh (HP/tablet): kamera tampil utuh + bingkai panduan area foto
+const USE_VIEWFINDER = window.matchMedia('(pointer: coarse)').matches;
 const CAMERA_PAGES = ['camera']; // halaman yang menampilkan kamera fullscreen
 
 /* ============ ELEMEN ============ */
@@ -15,6 +17,8 @@ const $ = (id) => document.getElementById(id);
 
 const el = {
   video: $('camera'),
+  stage: $('camera-stage'),
+  viewfinder: $('viewfinder'),
   cameraPreview: $('cameraPreview'),
   countdownDisplay: $('countdownDisplay'),
   shotCounter: $('shotCounter'),
@@ -67,6 +71,7 @@ const state = {
   template: null,
   mirror: false,
   sessionRunning: false,
+  previewing: false,
 };
 
 /* ============ UTIL ============ */
@@ -79,6 +84,27 @@ function loadImage(src) {
     img.onerror = reject;
     img.src = src;
   });
+}
+
+// Ukuran slot foto pada kanvas strip
+function getSlotSize() {
+  const { width, height } = el.stripCanvas;
+  return {
+    w: width - STRIP_MARGIN * 2,
+    h: Math.floor((height - STRIP_MARGIN * (PHOTOS_TO_PICK + 1)) / PHOTOS_TO_PICK),
+  };
+}
+
+// Area frame kamera (di-crop ke rasio slot) yang akan masuk ke strip
+function getCaptureCrop(vw, vh) {
+  const slot = getSlotSize();
+  const aspect = slot.w / slot.h;
+  if (vw / vh > aspect) {
+    const sw = vh * aspect;
+    return { sx: (vw - sw) / 2, sy: 0, sw, sh: vh };
+  }
+  const sh = vw / aspect;
+  return { sx: 0, sy: (vh - sh) / 2, sw: vw, sh };
 }
 
 function showPage(name) {
@@ -96,24 +122,73 @@ function enterFullscreen() {
 }
 
 /* ============ KAMERA ============ */
+const isPortrait = () => window.innerHeight > window.innerWidth;
+let lastPortrait = isPortrait();
+
+function cameraConstraints() {
+  // Di HP: minta frame sesuai orientasi layar agar tidak terpotong
+  const portrait = isPortrait();
+  return {
+    video: {
+      facingMode: 'user',
+      width: { ideal: portrait ? 720 : 1280 },
+      height: { ideal: portrait ? 1280 : 720 },
+    },
+    audio: false,
+  };
+}
+
 async function initCamera() {
   if (!navigator.mediaDevices?.getUserMedia) {
     alert('Browser ini tidak mendukung kamera. Buka lewat http://localhost atau HTTPS.');
     return;
   }
   try {
-    el.video.srcObject = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
-      audio: false,
-    });
+    el.video.srcObject?.getTracks().forEach((track) => track.stop());
+    lastPortrait = isPortrait();
+    el.video.srcObject = await navigator.mediaDevices.getUserMedia(cameraConstraints());
   } catch (err) {
     console.error(err);
     alert('Kamera tidak bisa diakses. Pastikan izin kamera sudah diberikan.');
   }
+}
+
+// Bingkai panduan: menandai bagian frame kamera yang masuk ke foto strip
+function updateViewfinder() {
+  const vw = el.video.videoWidth;
+  const vh = el.video.videoHeight;
+  const W = el.stage.clientWidth;
+  const H = el.stage.clientHeight;
+
+  if (!USE_VIEWFINDER || state.previewing || !vw || !vh || !W || !H) {
+    el.viewfinder.classList.add('hidden');
+    return;
+  }
+
+  const scale = Math.min(W / vw, H / vh); // video ditampilkan utuh (contain)
+  const crop = getCaptureCrop(vw, vh);
+  const w = crop.sw * scale;
+  const h = crop.sh * scale;
+
+  Object.assign(el.viewfinder.style, {
+    width: `${w}px`,
+    height: `${h}px`,
+    left: `${(W - w) / 2}px`,
+    top: `${(H - h) / 2}px`,
+  });
+  el.viewfinder.classList.remove('hidden');
+}
+
+let resizeTimer;
+function handleResize() {
+  updateViewfinder();
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // HP diputar: minta ulang kamera dengan orientasi yang sesuai
+    if (USE_VIEWFINDER && isPortrait() !== lastPortrait && !state.sessionRunning) {
+      initCamera();
+    }
+  }, 500);
 }
 
 function applyMirror() {
@@ -127,15 +202,20 @@ function fireFlash() {
 }
 
 function capturePhoto() {
+  const vw = el.video.videoWidth;
+  const vh = el.video.videoHeight;
+  // HP: simpan hanya area di dalam bingkai panduan. Desktop: frame penuh.
+  const crop = USE_VIEWFINDER ? getCaptureCrop(vw, vh) : { sx: 0, sy: 0, sw: vw, sh: vh };
+
   const canvas = document.createElement('canvas');
-  canvas.width = el.video.videoWidth;
-  canvas.height = el.video.videoHeight;
+  canvas.width = Math.round(crop.sw);
+  canvas.height = Math.round(crop.sh);
   const ctx = canvas.getContext('2d');
   if (state.mirror) {
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
   }
-  ctx.drawImage(el.video, 0, 0);
+  ctx.drawImage(el.video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/png');
 }
 
@@ -197,10 +277,14 @@ async function startPhotoSession() {
     el.preview.appendChild(thumb);
 
     // preview singkat hasil jepretan sebelum lanjut ke foto berikutnya
+    state.previewing = true;
+    updateViewfinder();
     el.cameraPreview.src = photo;
     el.cameraPreview.classList.remove('hidden');
     await delay(PREVIEW_MS);
     el.cameraPreview.classList.add('hidden');
+    state.previewing = false;
+    updateViewfinder();
   }
 
   el.shotCounter.classList.add('hidden');
@@ -300,8 +384,7 @@ async function renderFinalStrip() {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const slotW = canvas.width - STRIP_MARGIN * 2;
-  const slotH = Math.floor((canvas.height - STRIP_MARGIN * (PHOTOS_TO_PICK + 1)) / PHOTOS_TO_PICK);
+  const { w: slotW, h: slotH } = getSlotSize();
 
   const images = await Promise.all(state.selectedPhotos.map(loadImage));
   images.forEach((img, i) => {
@@ -351,6 +434,7 @@ function goToTemplate() {
 function goToCamera() {
   showPage('camera');
   el.video.play().catch(() => {}); // pastikan video jalan setelah tampil
+  updateViewfinder();
   play(sounds.takePhoto);
 }
 
@@ -393,6 +477,10 @@ el.mirrorCheckbox.addEventListener('change', (e) => {
   state.mirror = e.target.checked;
   applyMirror();
 });
+
+el.video.addEventListener('loadedmetadata', updateViewfinder);
+el.video.addEventListener('resize', updateViewfinder);
+window.addEventListener('resize', handleResize);
 
 renderTemplateOptions();
 initCamera();
