@@ -126,13 +126,16 @@ const isPortrait = () => window.innerHeight > window.innerWidth;
 let lastPortrait = isPortrait();
 
 function cameraConstraints() {
-  // Di HP: minta frame sesuai orientasi layar agar tidak terpotong
+  // Minta rasio 4:3 (rasio asli sensor kamera HP) supaya browser tidak
+  // memotong sensor ke 9:16 / 16:9, yang bikin gambar terlihat ter-zoom.
   const portrait = isPortrait();
   return {
     video: {
       facingMode: 'user',
-      width: { ideal: portrait ? 720 : 1280 },
-      height: { ideal: portrait ? 1280 : 720 },
+      width: { ideal: portrait ? 960 : 1280 },
+      height: { ideal: portrait ? 1280 : 960 },
+      aspectRatio: { ideal: portrait ? 3 / 4 : 4 / 3 },
+      resizeMode: { ideal: 'none' }, // jangan crop/scale oleh browser
     },
     audio: false,
   };
