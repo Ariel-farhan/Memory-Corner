@@ -102,7 +102,14 @@ async function initCamera() {
     return;
   }
   try {
-    el.video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+    el.video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      },
+      audio: false,
+    });
   } catch (err) {
     console.error(err);
     alert('Kamera tidak bisa diakses. Pastikan izin kamera sudah diberikan.');
@@ -278,6 +285,14 @@ function renderSelectPage() {
 }
 
 /* ============ HASIL STRIP ============ */
+// Gambar foto memenuhi slot (di-crop proporsional, tidak gepeng)
+function drawCover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.width, h / img.height);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+
 async function renderFinalStrip() {
   const canvas = el.stripCanvas;
   const ctx = canvas.getContext('2d');
@@ -291,7 +306,7 @@ async function renderFinalStrip() {
   const images = await Promise.all(state.selectedPhotos.map(loadImage));
   images.forEach((img, i) => {
     const y = STRIP_MARGIN + i * (slotH + STRIP_MARGIN);
-    ctx.drawImage(img, STRIP_MARGIN, y, slotW, slotH);
+    drawCover(ctx, img, STRIP_MARGIN, y, slotW, slotH);
   });
 
   if (state.template) {

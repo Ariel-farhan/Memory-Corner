@@ -12,7 +12,10 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(135deg, #1f1f1f, #3c3c3c);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   color: var(--text);
 }
 
@@ -63,7 +66,7 @@ body.camera-on section {
 
 h2 {
   margin: 20px 0;
-  font-size: 4.2rem;
+  font-size: clamp(2rem, 7vw, 4.2rem);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--text);
@@ -73,8 +76,8 @@ h2 {
 /* ============ BUTTONS, SELECT, LABEL ============ */
 button, select, label {
   margin: 8px;
-  padding: 14px 24px;
-  font-size: 1.6rem;
+  padding: clamp(10px, 2vw, 14px) clamp(16px, 4vw, 24px);
+  font-size: clamp(1.1rem, 2.5vw + 0.5rem, 1.6rem);
   border: none;
   border-radius: 18px;
   outline: none;
@@ -89,9 +92,13 @@ button {
   transition: all 0.3s ease;
 }
 
-button:hover {
-  background: var(--accent-dark);
-  transform: scale(1.05);
+button:active { background: var(--accent-dark); }
+
+@media (hover: hover) {
+  button:hover {
+    background: var(--accent-dark);
+    transform: scale(1.05);
+  }
 }
 
 select {
@@ -116,9 +123,10 @@ label {
   align-items: center;
   box-sizing: border-box;
   max-width: 1180px;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 0 40px;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .welcome {
@@ -136,7 +144,7 @@ label {
 
 #page-welcome h2 {
   margin: 0 0 18px;
-  font-size: 3.6rem;
+  font-size: clamp(2.2rem, 8vw, 3.6rem);
   line-height: 1.12;
   letter-spacing: 0;
 }
@@ -144,7 +152,7 @@ label {
 .welcome-sub {
   max-width: 30em;
   margin: 0 0 30px;
-  font-size: 1.4rem;
+  font-size: clamp(1.05rem, 3.5vw, 1.4rem);
   line-height: 1.5;
   color: #d6d6d6;
 }
@@ -180,8 +188,8 @@ label {
 
 .btn {
   margin: 0;
-  padding: 16px 64px;
-  font-size: 2rem;
+  padding: 16px clamp(36px, 10vw, 64px);
+  font-size: clamp(1.4rem, 5vw, 2rem);
   border-radius: 22px;
   box-shadow: 0 8px 28px rgba(255, 64, 129, 0.45);
 }
@@ -286,7 +294,9 @@ label {
   transition: all 0.2s ease;
 }
 
-#templateOptions img:hover { transform: scale(1.05); }
+@media (hover: hover) {
+  #templateOptions img:hover { transform: scale(1.05); }
+}
 #templateOptions img.active { border-color: var(--accent); }
 
 /* ============ 3. KAMERA ============ */
@@ -338,7 +348,8 @@ body:not(.camera-on) #camera-stage { display: none; }
   left: 50%;
   z-index: 5;
   padding: 8px 26px;
-  font-size: 1.8rem;
+  font-size: clamp(1.1rem, 4vw, 1.8rem);
+  white-space: nowrap;
   font-weight: bold;
   color: #fff;
   background: rgba(0, 0, 0, 0.55);
@@ -351,7 +362,7 @@ body:not(.camera-on) #camera-stage { display: none; }
   top: 50%;
   left: 50%;
   z-index: 5;
-  font-size: 9rem;
+  font-size: clamp(4.5rem, 24vw, 9rem);
   font-weight: bold;
   color: #ffeb3b;
   text-shadow: 4px 4px 12px rgba(0, 0, 0, 0.9);
@@ -361,16 +372,20 @@ body:not(.camera-on) #camera-stage { display: none; }
 
 #preview {
   position: absolute;
+  right: 0;
   bottom: 16px;
-  left: 50%;
+  left: 0;
   z-index: 5;
   display: flex;
+  justify-content: center;
   gap: 8px;
-  transform: translateX(-50%);
+  padding: 0 2vw;
 }
 
 #preview img {
-  height: 84px;
+  min-width: 0;
+  height: clamp(48px, 9vh, 84px);
+  object-fit: cover;
   border: 3px solid var(--accent);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
@@ -474,7 +489,9 @@ body:not(.camera-on) #camera-stage { display: none; }
   transition: transform 0.2s ease;
 }
 
-.photo-wrapper img:hover { transform: scale(1.05); }
+@media (hover: hover) {
+  .photo-wrapper img:hover { transform: scale(1.05); }
+}
 
 .photo-wrapper img.selected {
   outline: 3px solid var(--select);
@@ -520,6 +537,80 @@ body:not(.camera-on) #camera-stage { display: none; }
 }
 
 #page-thankyou h2 {
-  font-size: 3rem;
+  font-size: clamp(1.8rem, 6vw, 3rem);
   text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+}
+
+
+/* ============ RESPONSIF (TABLET & HP) ============ */
+@media (max-width: 820px) {
+  section {
+    width: calc(100% - 24px);
+    padding: 24px 14px;
+  }
+
+  #page-welcome { padding: 24px 20px; }
+  .welcome { gap: 18px; }
+  .strip-mock { width: min(96px, 13vh); padding: 8px 8px 4px; }
+  .welcome-steps { margin-bottom: 28px; }
+
+  /* template: 3 kolom rapi */
+  #templateOptions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  #templateOptions img { width: calc(33.333% - 7px); max-width: 125px; }
+
+  /* panel pengaturan kamera */
+  body.camera-on section { border-radius: 20px; }
+  #page-camera {
+    margin-bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 14px 16px;
+  }
+  #page-camera h2 { font-size: 1.6rem; }
+  .camera-controls { gap: 2px 12px; }
+  #shotCounter { top: max(14px, env(safe-area-inset-top)); }
+
+  /* pilih foto: grid yang menyesuaikan lebar layar */
+  #selectContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+  }
+  .photo-wrapper img { width: 100%; height: auto; }
+  .photo-number { padding: 4px 10px; font-size: 1.3rem; }
+  #photoPreviewBox { margin: 12px auto; }
+  #photoPreviewImg {
+    width: auto;
+    max-width: 100%;
+    max-height: 45vh;
+    max-height: 45dvh;
+    object-fit: contain;
+  }
+
+  /* hasil strip */
+  #stripCanvas {
+    width: auto;
+    max-width: 80vw;
+    max-height: 62dvh;
+    height: auto;
+  }
+}
+
+/* HP posisi landscape / layar pendek */
+@media (max-height: 520px) {
+  #page-camera h2 { display: none; }
+  #page-camera { margin-bottom: 10px; padding: 10px 16px; }
+  #shotCounter { top: 10px; padding: 4px 18px; }
+  #page-welcome h2 { font-size: 2rem; margin-bottom: 10px; }
+  .welcome-sub { margin-bottom: 14px; }
+  .welcome-steps { margin-bottom: 18px; }
+}
+
+/* mockup strip hanya dekorasi: disembunyikan bila layar HP terlalu pendek */
+@media (max-width: 820px) and (max-height: 760px), (max-height: 520px) {
+  .strip-mock { display: none; }
 }
