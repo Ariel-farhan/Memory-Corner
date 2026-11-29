@@ -1,98 +1,109 @@
 # MemoryCorner.Id Photobooth
 
-Aplikasi photobooth berbasis web yang berjalan sepenuhnya di browser. Pengguna mengambil 8 foto dengan hitung mundur dan panduan suara, memilih 4 foto terbaik, menyusunnya ke dalam template photo strip, lalu mengunduh hasilnya sebagai gambar PNG beresolusi tinggi.
-
-Aplikasi ini tidak memerlukan backend, proses build, maupun dependensi eksternal. Seluruhnya ditulis dengan HTML, CSS, dan JavaScript murni.
+MemoryCorner.Id Photobooth adalah aplikasi photobooth berbasis web yang memungkinkan pengguna mengambil foto menggunakan kamera perangkat, memilih hasil foto terbaik, dan membuat photo strip dengan template yang tersedia. Aplikasi ini dirancang untuk memberikan pengalaman photobooth yang sederhana dan interaktif.
 
 ## Fitur
 
-- Tampilan kamera layar penuh dengan hitung mundur 3, 5, atau 7 detik, efek suara, dan efek shutter.
-- Pratinjau singkat setelah setiap pengambilan foto, sebelum berlanjut ke foto berikutnya.
-- Mode mirror untuk membalik tampilan kamera.
-- 12 template photo strip, dengan opsi tanpa template.
-- Pemilihan 4 dari 8 foto, dilengkapi penomoran urutan pada foto yang dipilih.
-- Unduhan PNG beresolusi 1000 x 3000 piksel dengan nama berkas otomatis berdasarkan tanggal dan waktu.
-- Panduan suara pada setiap tahap penggunaan.
+- **Pratinjau Kamera:** Menampilkan tampilan kamera secara langsung melalui browser.
+- **Pengambilan Foto Otomatis:** Mengambil 8 foto dalam satu sesi.
+- **Pengaturan Hitung Mundur:** Menyediakan pilihan jeda 3, 5, atau 7 detik sebelum pengambilan foto.
+- **Mode Kamera Cermin:** Pengguna dapat mengaktifkan atau menonaktifkan efek cermin.
+- **Pilihan Template:** Menyediakan 12 template photo strip serta pilihan tanpa template.
+- **Pemilihan Foto:** Pengguna dapat melihat hasil pengambilan dan memilih tepat 4 foto untuk photo strip.
+- **Pembuatan Photo Strip:** Menggabungkan foto terpilih menggunakan Canvas API.
+- **Unduh Hasil:** Menyimpan photo strip dalam format PNG.
+- **Efek Suara:** Menggunakan audio untuk hitung mundur dan instruksi selama sesi foto.
+- **Mode Layar Penuh:** Mendukung tampilan kamera layar penuh pada browser yang kompatibel.
 
-## Alur Penggunaan
+## Teknologi yang Digunakan
 
-1. **Halaman awal:** tekan tombol Mulai.
-2. **Pilih template:** pilih salah satu template, atau pilih Tanpa Template.
-3. **Ambil foto:** atur waktu hitung mundur dan mode mirror, lalu tekan Mulai Foto. Sistem mengambil 8 foto secara otomatis.
-4. **Pilih foto:** pilih tepat 4 foto untuk disusun menjadi strip.
-5. **Hasil:** tinjau hasil strip, lalu tekan Download.
-6. **Selesai:** tekan Foto Lagi untuk memulai sesi baru.
+- **HTML5** — membangun struktur aplikasi.
+- **CSS3** — mengatur tampilan dan tata letak antarmuka.
+- **JavaScript** — mengelola alur aplikasi, kamera, pemilihan foto, dan proses ekspor.
+- **MediaDevices API (`getUserMedia`)** — mengakses kamera perangkat melalui browser.
+- **Canvas API** — menyusun photo strip dan menghasilkan gambar PNG.
 
 ## Struktur Proyek
 
-```
-.
-├── index.html        Markup seluruh halaman
+```text
+poto/
+├── index.html
 ├── css/
-│   └── style.css     Gaya tampilan
+│   └── style.css
 ├── js/
-│   └── app.js        Logika kamera, hitung mundur, pemilihan foto, dan unduhan
-├── sound/            Efek suara dan panduan suara
-└── templates/        Template photo strip (PNG)
+│   └── app.js
+├── sound/
+│   ├── camera-250776.mp3
+│   ├── get ready.mp3
+│   ├── one.mp3
+│   ├── two.mp3
+│   └── ...
+└── templates/
+    ├── template1.png
+    ├── template2.png
+    ├── ...
+    └── template12.png
 ```
 
-## Menjalankan Secara Lokal
+Pastikan folder `sound` dan `templates` beserta seluruh aset di dalamnya tetap berada pada lokasi tersebut karena aplikasi mengakses file-file tersebut menggunakan jalur relatif.
 
-Akses kamera hanya diizinkan melalui `localhost` atau HTTPS, sehingga berkas `index.html` tidak dapat dibuka langsung dari sistem berkas. Jalankan server lokal pada direktori proyek:
+## Persiapan dan Instalasi
 
-```bash
-# Python
-python -m http.server 8000
+### Persyaratan
 
-# Node.js
-npx serve
-```
+- Browser modern yang mendukung akses kamera.
+- Webcam atau kamera bawaan perangkat.
+- Server lokal untuk menjalankan aplikasi, atau hosting dengan koneksi HTTPS.
 
-Buka `http://localhost:8000` di browser, lalu izinkan akses kamera. Browser yang disarankan adalah Google Chrome atau Microsoft Edge.
+### Menjalankan Aplikasi
 
-## Deployment
+1. Clone repository:
 
-Proyek ini berupa situs statis sehingga tidak memerlukan konfigurasi khusus. Untuk men-deploy ke Vercel:
+   ```bash
+   git clone https://github.com/<username>/<nama-repository>.git
+   ```
 
-1. Unggah repositori ke GitHub.
-2. Pada dashboard Vercel, pilih **Add New > Project**, lalu impor repositori ini.
-3. Gunakan *Framework Preset* **Other**. Kosongkan Build Command dan Output Directory.
-4. Pilih **Deploy**.
+2. Masuk ke direktori proyek:
 
-Vercel menyajikan situs melalui HTTPS, sehingga izin kamera dapat berfungsi tanpa pengaturan tambahan.
+   ```bash
+   cd <nama-repository>
+   ```
 
-## Konfigurasi
+3. Buka folder proyek menggunakan Visual Studio Code.
+4. Jalankan aplikasi melalui ekstensi **Live Server** atau server lokal lainnya.
+5. Buka alamat lokal yang diberikan oleh server pada browser.
+6. Izinkan akses kamera ketika browser meminta izin.
 
-Parameter utama berada di bagian atas berkas `js/app.js`.
+Untuk struktur proyek saat ini, tidak diperlukan instalasi dependensi maupun proses build tambahan.
 
-| Konstanta        | Fungsi                                              | Nilai Awal |
-| ---------------- | --------------------------------------------------- | ---------- |
-| `PHOTOS_TOTAL`   | Jumlah foto yang diambil dalam satu sesi            | `8`        |
-| `PHOTOS_TO_PICK` | Jumlah foto yang dipilih untuk strip                | `4`        |
-| `TEMPLATE_COUNT` | Jumlah template pada direktori `templates/`         | `12`       |
-| `PREVIEW_MS`     | Durasi pratinjau setelah foto diambil (milidetik)   | `2000`     |
-| `GET_READY_MS`   | Jeda "Get Ready!" sebelum foto pertama (milidetik)  | `1500`     |
+## Cara Menggunakan
 
-### Menambah atau Mengganti Template
+1. Klik **Mulai** pada halaman awal.
+2. Pilih template photo strip yang tersedia atau pilih opsi tanpa template.
+3. Atur durasi hitung mundur dan aktifkan atau nonaktifkan mode kamera cermin sesuai kebutuhan.
+4. Klik **Mulai Foto** untuk memulai sesi pengambilan 8 foto.
+5. Setelah seluruh foto diambil, tinjau hasilnya dan pilih tepat 4 foto.
+6. Lanjutkan proses untuk membuat photo strip.
+7. Klik **Download** untuk mengunduh hasil dalam format PNG.
+8. Pilih **Foto Lagi** jika ingin memulai sesi baru.
 
-Simpan berkas PNG berukuran 1000 x 3000 piksel pada direktori `templates/` dengan pola nama `template1.png`, `template2.png`, dan seterusnya, kemudian sesuaikan nilai `TEMPLATE_COUNT`.
+## Izin Akses Kamera
 
-Template digambar di atas foto, sehingga area penempatan foto harus transparan. Posisi tiap foto pada kanvas adalah sebagai berikut.
+Aplikasi menggunakan `navigator.mediaDevices.getUserMedia()` untuk mengakses kamera melalui browser. Demi keamanan, sebagian besar browser hanya mengizinkan akses kamera pada konteks aman, seperti `localhost` atau situs yang menggunakan HTTPS.
 
-| Foto | X  | Y    | Lebar x Tinggi |
-| ---- | -- | ---- | -------------- |
-| 1    | 80 | 80   | 840 x 650      |
-| 2    | 80 | 810  | 840 x 650      |
-| 3    | 80 | 1540 | 840 x 650      |
-| 4    | 80 | 2270 | 840 x 650      |
+Jika kamera tidak dapat digunakan, periksa hal-hal berikut:
 
-### Mengganti Suara
+- Pastikan izin penggunaan kamera telah diberikan pada browser.
+- Pastikan kamera tidak sedang digunakan atau diblokir oleh aplikasi lain.
+- Pastikan aplikasi dijalankan melalui `localhost` atau alamat HTTPS.
+- Muat ulang halaman dan coba kembali.
 
-Ganti berkas pada direktori `sound/` dengan nama yang sama, atau ubah daftar `sounds` pada `js/app.js`.
+## Catatan
 
-## Teknologi
+- Hasil akhir photo strip dapat diunduh dalam format PNG.
+- Proses pengambilan foto dan pembuatan photo strip dilakukan di browser dan tidak memerlukan backend untuk alur tersebut.
+- Folder aset template dan suara harus disertakan agar fitur terkait dapat berjalan dengan baik.
 
-- HTML5, CSS3, dan JavaScript (ES6+)
-- MediaDevices API (`getUserMedia`) untuk akses kamera
-- Canvas API untuk menyusun photo strip
-- Fullscreen API
+## Lisensi
+
+Proyek ini belum mencantumkan lisensi penggunaan. Hak penggunaan dan distribusi tetap berada pada pemilik proyek sampai lisensi ditentukan dan ditambahkan ke repository.
